@@ -1,0 +1,43 @@
+import { $, $$, answersOf, app, cap, draft, esc, get, head, link, lock, md, niceDay, plural, post, questionFields, STATE, stateTag, stopwatch, toast, verdict } from './lib.js';
+
+const FLOW = { start: 'Starting check', today: 'Study', test: 'Test', check: '' };
+const WAIT = { submitted: 'Waiting for your coach', graded: 'Find the causes', diagnosed: 'Ready to correct', corrected: '' };
+
+export async function progress() {
+  const p = await get('progress'), byState = s => p.skills.filter(k => s.includes(k.state)), strong = byState(['strong', 'kept']), tried = p.skills.filter(k => k.total).length, moved = p.skills.filter(k => k.before && k.before !== k.state);
+  const texts = p.submissions.filter(s => ['writing', 'use'].includes(s.kind) && s.text).reverse(), first = texts[0], last = texts.at(-1);
+  const area = [['Reading', 'reading'], ['Listening', 'listening'], ['Writing', 'writing'], ['Speaking', 'speaking'], ['Vocabulary', 'vocabulary'], ['Grammar', 'grammar']];
+  app.innerHTML = head('Progress', `We have results for ${tried} of ${p.skills.length} skills. Open a skill to see the answers behind it.`)
+    + `<p class="row">${link('#/check', 'Take the weekly check', false)}</p>`
+    + (moved.length ? `<h2>What changed since ${niceDay(p.since)}</h2><div class="card">${moved.map(k => `<p style="margin:0 0 6px">${esc(k.name)}: ${STATE[k.before]} → <strong>${STATE[k.state]}</strong></p>`).join('')}</div>` : '')
+    + `<h2>What I am good at</h2>${strong.length ? `<div class="card">${strong.map(k => `<p style="margin:0 0 6px"><strong>${esc(k.name)}.</strong> <span class="soft">${esc(k.reason)}.</span></p>`).join('')}</div>` : '<p class="soft">A skill becomes strong with at least 10 results, from 2 or more sources, on different days. Keep going.</p>'}
+    <h2>My skills</h2>${area.map(([n, a]) => `<section class="card"><h3>${n}</h3>${p.skills.filter(k => k.id.startsWith(a + '.')).map(k => `<details class="skill"><summary><span>${esc(k.name)}${p.focus.includes(k.id) ? ' <span class="soft small">(focus this week)</span>' : ''}</span>${k.state === 'unknown' && k.total ? `<span class="soft small">${k.right} of ${k.total} correct</span>` : ''}${stateTag(k.state)}</summary><p class="soft" style="margin:8px 0">${esc(k.meaning)}. ${esc(k.reason)}.</p>${k.evidence.length ? `<ul>${k.evidence.map(e => `<li>${e.ok ? 'Correct' : '<span class="wrong">Not correct</span>'}, ${niceDay(e.day)}: ${esc(e.note)}</li>`).join('')}</ul>` : ''}<div class="row">${k.lesson ? link('#/lesson/' + k.lesson, 'Lesson') : ''}${link('#/drill/' + k.id, 'Practise')}</div></details>`).join('')}</section>`).join('')}
+    ${p.causes.length ? `<h2>Why I lose marks</h2><div class="card scroll"><table><tr><th>Cause</th><th>Paper</th><th>Marks lost</th></tr>${p.causes.map(c => `<tr><td>${esc(c.label)}</td><td>${esc(cap(c.paper ?? 'language'))}</td><td>${c.n}</td></tr>`).join('')}</table></div>` : ''}
+    ${first && last && first.id !== last.id ? `<h2>My English, then and now</h2><div class="split">${[first, last].map(s => `<div class="card"><p class="soft small">${niceDay(s.day)}</p><p class="pre">${esc(s.text.slice(0, 700))}${s.text.length > 700 ? ' ...' : ''}</p></div>`).join('')}</div>` : ''}
+    <h2>My journey</h2>${p.timeline.length ? `<div class="card scroll"><table><tr><th>Date</th><th>What</th><th>Result</th><th></th></tr>${p.timeline.map(a => `<tr><td>${niceDay(a.day)}</td><td>${esc(a.title)} <span class="soft small">${FLOW[a.flow]}</span></td><td>${a.total ? `${a.score} of ${a.total}${a.band ? `, ${a.band}` : ''}` : ''} <span class="soft small">${WAIT[a.state]}</span></td><td>${a.submission && !a.total ? `<a href="#/feedback/${a.submission}">Open</a>` : ['exercise', 'outside', 'quiz'].includes(a.kind) ? `<a href="#/result/${a.id}">Open</a>` : ''}</td></tr>`).join('')}</table></div>` : '<p class="soft">Your journey starts with your first activity.</p>'}
+    ${p.minutes.length ? `<p class="soft small">${p.minutes.reduce((s, m) => s + m.m, 0)} minutes in your last ${plural(p.minutes.length, 'study day')}.</p>` : ''}`;
+}
+
+export async function check() {
+  const c = await get('check'), time = stopwatch();
+  if (!c.questions.length) { app.innerHTML = head('Weekly check', 'This check uses new questions on skills you have learned. Finish at least one lesson first.') + link('#/learn', 'Choose a lesson', false); return; }
+  app.innerHTML = head('Weekly check', `New questions on ${plural(c.skills.length, 'skill')} you have learned, without help. It shows what you kept and what needs another look.`) + `<form><div class="card">${questionFields(c.questions)}</div>${c.words.length ? `<div class="card"><h3>Use these words</h3><p class="soft">Write one sentence with each. Your coach checks them.</p>${c.words.map((w, i) => `<p><label for="w${i}">${esc(w.word)}</label><textarea id="w${i}" spellcheck="false"></textarea></p>`).join('')}</div>` : ''}<button>Finish the check</button></form><div id="end" role="status"></div>`;
+  $('form').onsubmit = async e => {
+    e.preventDefault(); const a = answersOf(e.target, c.questions); if (a.some(x => !x)) { toast('Answer every question. A guess is fine.'); return; }
+    const r = await post('check', { answers: c.questions.map((q, i) => ({ q: q.q, given: a[i] })), sentences: c.words.map((w, i) => ({ word: w.word, text: $('#w' + i).value })), seconds: time() });
+    r.detail.forEach((x, i) => { $$('.out', e.target)[i].innerHTML = verdict(x.ok, x.answer, x.why); }); lock(e.target);
+    const skills = Object.entries(Object.groupBy(r.detail, x => x.skillName)), list = f => skills.filter(([, xs]) => f(xs.every(x => x.ok))).map(([n]) => esc(n)).join(', ');
+    $('#end').innerHTML = `<div class="card" style="margin-top:20px"><h2 style="margin-top:0">${r.score} of ${r.total} correct</h2>${list(ok => ok) ? `<p><strong>You kept:</strong> ${list(ok => ok)}.</p>` : ''}${list(ok => !ok) ? `<p><strong>Look again at:</strong> ${list(ok => !ok)}.</p>` : ''}${r.changed.map(x => `<p>${esc(x.name)}: ${STATE[x.from]} → <strong>${STATE[x.to]}</strong></p>`).join('')}<p><strong>Next focus:</strong> ${r.focus.map(esc).join(', ')}.</p><div class="row">${link('#/', 'See my new plan', false)}${link('#/progress', 'My skills')}</div></div>`; $('#end').scrollIntoView();
+  };
+}
+
+const NAMES = { task: 'Answering the task', coherence: 'Organisation and linking', vocabulary: 'Vocabulary', grammar: 'Grammar', fluency: 'Fluency' };
+export async function feedback({ id, go }) {
+  const s = await get('submission/' + id), a = s.assessment, time = stopwatch(), marked = ['writing', 'speaking'].includes(s.kind);
+  app.innerHTML = head(a ? 'Feedback' : 'Saved', a ? (marked ? `Estimated band ${esc(a.band)}. This is a careful guess from ${esc(a.marker)}, not an official score.${s.kind === 'speaking' ? ' Pronunciation was not judged.' : ''}` : '') : 'Your coach has not read this yet. In Claude Code, type /coach and ask it to check your work.')
+    + (a ? `<div class="card">${md(a.summary)}</div>${a.criteria.map(c => `<div class="card"><h3>${esc(NAMES[c.name] ?? cap(c.name))}${c.band ? `: ${esc(c.band)}` : ''}</h3><p class="ex">"${esc(c.quote)}"</p><p>${esc(c.comment)}</p><p style="margin:0"><strong>Next time:</strong> ${esc(c.next)}</p></div>`).join('')}` : '')
+    + `<h2>What you wrote</h2><div class="card"><p class="soft pre">${esc(s.prompt)}</p>${s.audio ? `<audio controls preload="none" src="audio/${esc(s.audio)}"></audio>` : ''}<p class="pre" style="margin:0">${esc(s.text) || 'There is no text, so your coach cannot mark this recording.'}</p><p class="soft small" style="margin:12px 0 0">${plural(s.words, 'word')}, ${plural(Math.round(s.seconds / 60), 'minute')}</p></div>`
+    + s.later.map((x, i) => `<h2>Version ${i + 2}</h2><div class="card"><p class="pre" style="margin:0">${esc(x.text)}</p></div>${x.assessment ? `<div class="card">${x.assessment.band ? `<h3>Estimated band ${esc(x.assessment.band)}</h3>` : ''}${md(x.assessment.summary)}</div>` : ''}`).join('')
+    + (a && marked && !s.later.length ? `<h2>Write a better version</h2><form class="card"><p>This is where you improve. Do not copy: use the "Next time" advice, and change your weakest paragraph first.</p><label for="txt">Version 2</label><textarea id="txt" class="essay" spellcheck="false" required></textarea><div class="row between"><span id="n" class="soft"></span><button>Save version 2</button></div></form>` : '') + link('#/', 'Back to today');
+  if ($('form')) { const clear = draft('v2-' + id); $('form').onsubmit = async e => { e.preventDefault(); await post('text', { parentId: s.id, body: $('#txt').value, seconds: time() }); clear(); toast('Saved. Your coach will compare the two versions.'); go(); }; }
+}

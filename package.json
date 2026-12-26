@@ -1,0 +1,27 @@
+{
+  "name": "personal-english-coach",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A local study app for IELTS Academic that finds the cause of every lost mark and plans what to practise next.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/server.ts",
+    "dev": "node --watch src/server.ts",
+    "coach": "node src/coach.ts",
+    "audio": "node src/make-audio.ts",
+    "test": "node --test \"test/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "ts-fsrs": "^6.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2"
+  }
+}

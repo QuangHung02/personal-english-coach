@@ -1,0 +1,16 @@
+node_modules/
+
+# Private study data: answers, recordings, mistakes
+data/
+
+# Made on each computer with: npm run audio
+public/listening/
+
+# Local notes and settings
+docs/
+CLAUDE.md
+CLAUDE.local.md
+.claude/*
+!.claude/skills/
+.env
+*.log

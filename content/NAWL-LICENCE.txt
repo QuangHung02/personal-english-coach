@@ -1,0 +1,12 @@
+nawl.tsv is adapted from the New Academic Word List 1.2 by Browne, C., Culligan, B. and Phillips, J.
+https://www.newgeneralservicelist.com/new-academic-word-list
+
+It is licensed under the Creative Commons Attribution-ShareAlike 4.0 International License:
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Changes: the Japanese translations were removed, the words were put in order of frequency, and the
+short names of the word types were written in full. One missing definition ("distribution") was
+written again, and one word without a definition was left out. This adapted file keeps the same licence.
+
+Cite the original as: Browne, C., Culligan, B. (2013). The New Academic Word List.
+Retrieved from http://www.newgeneralservicelist.com
