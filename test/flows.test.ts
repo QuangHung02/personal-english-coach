@@ -16,7 +16,7 @@ const begin = (s: ReturnType<typeof setup>, minutes = 60) => { s.app.saveProfile
 test('Get started: profile, check, then a plan with a focus', () => {
   const s = setup(); assert.equal(s.app.home().onboarded, false);
   assert.throws(() => s.app.saveProfile({ minutes: 5 }), /between 10 and 240/);
-  s.app.saveProfile({ minutes: 45, goal: '7.0', testDate: '' });
+  s.app.saveProfile({ minutes: 45, testDate: '' });
   const { questions } = s.app.startLanguage(); assert.ok(questions.length >= 10); assert.ok(!('answer' in questions[0]!), 'answers must not be sent');
   const r = s.app.submitStartLanguage({ answers: questions.map(q => ({ q: q.q, given: bankAnswer(q.q) })) }); assert.equal(r.score, r.total);
   s.app.submitExercise({ id: 'r1', answers: right('r1'), flow: 'start' });

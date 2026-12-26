@@ -28,7 +28,7 @@ Then open http://localhost:4321. On Windows you can double-click `start.bat` ins
 
 | Flow | When | What happens |
 |---|---|---|
-| Get started | once | Set your goal, do a short starting check, get your first plan |
+| Get started | once | Set your study time, do a short starting check, get your first plan |
 | Study today | every day | Review, learn, practise and use one or two focus skills |
 | Take a test and learn from it | about every two weeks | Take a test here, or enter answers from a book. Find each cause, try again, then see the answer |
 | Check my progress | every week | New questions on skills you learned earlier show what you kept |
@@ -37,7 +37,7 @@ Then open http://localhost:4321. On Windows you can double-click `start.bat` ins
 
 The website works alone, but it cannot judge writing or speaking. For that, a coach joins in: an AI assistant or a human teacher.
 
-With [Claude Code](https://code.claude.com), open this folder and type `/coach`. The coach reads your work, marks it with quotes from your own text, saves useful mistakes for review, and can change your plan. When you do this, your work is sent to the AI service you use.
+With [Claude Code](https://code.claude.com), open this folder and type `/coach`. The coach reads your work, marks it with quotes from your own text, saves useful mistakes and natural phrases for review, and can change your plan. When you do this, your work is sent to the AI service you use.
 
 Any other assistant or teacher can use the same two commands. [The coach guide](.claude/skills/coach/SKILL.md) explains the file format.
 

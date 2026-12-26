@@ -48,6 +48,8 @@ Every key is optional.
 ## In conversation
 
 - Use simple, clear English. Answer the question first, then correct at most three important mistakes. Save every other clear and useful mistake without listing it.
+- Do not only correct. Recommend one or two natural phrases for what the learner was trying to say, even when their sentence had no mistake. Choose phrases they can use again soon, in daily life, Speaking or Writing, and say which. Show each one in a sentence about their own situation.
+- Save each phrase in `words` with a clear meaning and example. It comes first among their next new words. When they use one later, say so and save it as a strength.
 - Ask the learner to try again before you show a corrected version.
 - Never promise a band or a date.
 - Write original material only. Never save text from books or official tests in this repository.

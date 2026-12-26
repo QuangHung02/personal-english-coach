@@ -233,8 +233,8 @@ export function createApp(db: DB, clock: () => Date = () => new Date()) {
       const m = Number(p.minutes); must(m >= 10 && m <= 240, 'Choose between 10 and 240 minutes a day');
       if (p.testDate) must(/^\d{4}-\d{2}-\d{2}$/.test(p.testDate), 'Write the test date as a date');
       if (p.newWords) must(Number(p.newWords) >= 1 && Number(p.newWords) <= 30, 'Choose between 1 and 30 new words');
-      const changed = String(m) !== db.profile('minutes');
-      db.tx(() => { for (const k of ['goal', 'testDate', 'firstLanguage', 'interests', 'saveChat', 'newWords']) if (p[k] !== undefined) { if (k === 'newWords' && !p[k]) db.run("DELETE FROM profile WHERE key='newWords'"); else db.setProfile(k, text(p[k], 300)); } db.setProfile('minutes', Math.round(m)); if (changed && db.profile('onboarded')) replan(); });
+      const changed = String(m) !== db.profile('minutes') || String(p.newWords ?? '') !== db.profile('newWords');
+      db.tx(() => { for (const k of ['testDate', 'saveChat', 'newWords']) if (p[k] !== undefined) { if (k === 'newWords' && !p[k]) db.run("DELETE FROM profile WHERE key='newWords'"); else db.setProfile(k, text(p[k], 300)); } db.setProfile('minutes', Math.round(m)); if (changed && db.profile('onboarded')) replan(); });
     },
     finishStart() { if (!db.profile('onboarded')) db.tx(() => { db.setProfile('onboarded', today()); if (!db.profile('minutes')) db.setProfile('minutes', 60); focus(true); saveSnapshot(); }); },
     submitStartLanguage({ answers, seconds: s }: Row) {
